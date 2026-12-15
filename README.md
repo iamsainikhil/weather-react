@@ -16,6 +16,8 @@
 
 - **[Challenges](https://github.com/iamsainikhil/weather-react#-challenges)**
 
+- **[Troubleshooting](https://github.com/iamsainikhil/weather-react#-troubleshooting)**
+
 - **[Roadmap](https://github.com/iamsainikhil/weather-react#-roadmap)**
 
 - **[Contribution](https://github.com/iamsainikhil/weather-react#-contribution)**
@@ -56,15 +58,19 @@ git clone https://github.com/iamsainikhil/weather-react.git
 
 - Install the packages using the command `npm install`
 
+> Note: `react-ga` still declares React ≤18 peers, so on React 19 a plain install can fail with an `ERESOLVE` peer conflict. If that happens use `npm install --legacy-peer-deps`.
+
 ## **Environment File**
 
-- Create a `.env` file in the root directory of the project. Add the following properties in it:
+- Create a `.env` file in the root directory of the project (or run `vercel env pull` to generate one). Add the following properties in it:
 
   ```bash
 
   OPENWEATHER_API_KEY=<your OpenWeather API Key>
 
   ```
+
+  `OPENWEATHER_API_KEY` is the only variable required to run the app locally; it is read server-side by the functions in `/api` (never exposed to the browser). The remaining `REACT_APP_*` variables (Sentry, LogRocket, Google Analytics, Windy) are optional and only enable their respective integrations.
 
 _That's it! You can run the below available scripts to get up and running on the localhost. If you want to dive deeper into the codebase, I recommend you to check the architecture documentation to customize this application as your wish._
 
@@ -83,6 +89,8 @@ For more information, check the Vercel docs [**here**](https://vercel.com/docs/c
 `npm run start`
 
 Runs the app in the development mode. Open `[http://localhost:3000](http://localhost:3000/)` to view it in the browser. The page will reload if you make edits. You will also see any lint errors in the console.
+
+> Note: `npm run start` serves only the frontend — the `/api/address` and `/api/forecast` serverless functions do not exist, so weather/address fetching will fail (the error state offers sample weather data instead). Use `vercel dev` for the full app locally.
 
 `npm test`
 
@@ -134,19 +142,19 @@ A quick look at the top-level files and directories in this weather-react projec
 ```
 
 1.  **`api`**: This directory contain all of the code related to the back-end of the application.
-    - **`<name>.js`**: This file serve as the serverless function which when deployed on Vercel will accept requests from the front-end application and return response.
+    - **`<name>.js`**: This file serve as the serverless function which when deployed on Vercel will accept requests from the front-end application and return response. Functions are written as ES modules (`import`/`export default`, async handlers) — mixing in CommonJS `require` breaks them under `vercel dev` with a 500 `FUNCTION_INVOCATION_FAILED`, see [Troubleshooting](#-troubleshooting).
 2.  **`public`**: This directory contain all the assets like images, icons, manifest (PWA), and favicons.
 3.  **`src`**: This directory contain all of the code related to what you see on the front-end of the application. `src` is a convention for “source code”.
-    - **`components`**: This directory contain several React components with each component having an own directory.
+    - **`components`**: This directory contain several React components with each component having an own directory. The hourly forecast and the tablet/desktop 7-day strip are Embla carousels (`components/weather/HourlyCarousel.js`, `DayCarousel.js`); on mobile the 7 days remain a stacked row list.
     - **`containers`**: This directory contain several containers with each container wrapping many components defined in the above `components` directory. Each container have an own directory.
-    - **`context`**: This directory contain context files with each file holding the logic related to the state shared between the containers & components.
+    - **`context`**: This directory contain context files with each file holding the logic related to the state shared between the containers & components. Theme/unit preferences are read and written through `utils/StoredPreference.js`, which tolerates both JSON-encoded and raw `localStorage` values (see [Troubleshooting](#-troubleshooting)).
     - **`fonts`**: This directory contain font files related to several font variations and formats.
     - **`sass`**: This directory contain the application styles written in `scss` grouped into several directories.
     - **`styles`**: This directory contain only two files `main.css` (styles used in development) and `style.css` (styles used in production).
     - **`tests`**: This directory contain test suites with each file containing several test cases testing a utility function or a component.
     - **`utils`**: This directory contain files with each file representing a utility function.
     - **`App.js`**: This is the main React component that is rendered in the DOM which contain the containers & components as well as routing.
-    - **`index.js`**: This is the first file which gets run in the browser after starting the application. `App.js` component rendering as well as `serviceworker` registration process takes place in this file.
+    - **`index.js`**: This is the first file which gets run in the browser after starting the application. `App.js` component rendering takes place in this file. Note it calls `serviceWorker.unregister()` — `react-scripts` v5 no longer emits a `service-worker.js`, so registering one only 404s on every page load.
     - **`serviceWorker`**: This file contains the code related to registration/deregistration of a Service worker.
 4.  **`tailwind.config.js`**: This file contains the configuration related to `tailwindcss`.
 
@@ -196,9 +204,11 @@ There are so many weather-related applications out in the wild. So, the goal is 
 
 - This application is created with **[Create React App](https://create-react-app.dev/)**
 
-- **[React](https://reactjs.org/)** _(v16.12)_
+- **[React](https://reactjs.org/)** _(v19)_
 
-- Styling syntax was written in SCSS and using **[TailwindCSS](https://tailwindcss.com/)**
+- **[Embla Carousel](https://www.embla-carousel.com/)** for the hourly and 7-day forecast carousels (replaced `nuka-carousel`, whose v8 rewrite dropped the `slidesToShow`/`slidesToScroll` model this UI was built on)
+
+- Styling syntax was written in SCSS and using **[TailwindCSS](https://tailwindcss.com/)** _(v3; theme classes built dynamically like ``bg-${theme}`` are listed in the `safelist` in `tailwind.config.js` so the JIT generates them)_
 
 - There are bunch of scripts that run when you start application to compile `scss` to `css`
 
@@ -218,13 +228,26 @@ There are so many weather-related applications out in the wild. So, the goal is 
 
 - Finally, replaced both Dark Sky & Algolia Places with just OpenWeather API for both weather forecast and reverse geocoding. However, `address` search autocomplete functionality is removed from the app.
 
+- **Modernization (Dec 2026)**: upgrading dependencies broke the app in several independent ways, fixed together:
+  - The deployed carousel bundle crashed with `TypeError: t is not a function` inside nuka-carousel's tween (it received the string `easing: 'easeSinInOut'` where a function was expected), surfacing as _"Something went wrong. Reload the page!"_ for the 7-day forecast. The app now uses **Embla Carousel** (`HourlyCarousel`/`DayCarousel`) with snap paging by full view, arrows and dots.
+  - Responsive layout broke at intermediate widths because the forecast breakpoints (`sm`) didn't match the card layout breakpoint (`md`), the card/page shrink-wrapped to carousel content, and dynamically-built Tailwind theme classes were missing from the generated CSS. Breakpoints are now aligned on `md`, widths are definite, and theme classes are safelisted.
+  - Selecting days caused cumulative layout shift in the card (dots row appearing/disappearing, error fallback replacing the carousel). The hourly region is now height-pinned (144px viewport + reserved 22px dots row, error state at the same 166px), so the card height is constant for every selection.
+
+## 🔧 Troubleshooting
+
+- **Blank page with `Unexpected token 'l', "light" is not valid JSON`**: `ThemeContext` used to `JSON.parse` the `theme` value from `localStorage`. This app writes it JSON-encoded (`"light"`), but every dev server on `http://localhost:3000` shares one origin-scoped `localStorage`, and other local apps store `theme` as a raw string. Fixed by reading preferences through `utils/StoredPreference.js`, which accepts both raw and JSON forms, validates against allowed values, never throws, and rewrites the value in JSON form. On an older build, clearing the `theme` key under DevTools → Application → Local Storage also unblocks the page. The same tolerance protects the `unit` preference.
+
+- **`500` from `/api/address` (or `/api/forecast`) under `vercel dev`**: the functions mixed CommonJS `require('axios')` with ESM `export default`. `vercel dev` loads functions as native ES modules, so `require` threw `require is not defined in ES module scope` before the handler ran (`FUNCTION_INVOCATION_FAILED`). Functions are now pure ESM with `import`. If you instead get a JSON `500` saying `OPENWEATHER_API_KEY is not configured`, set that variable in `.env` (see [Environment File](#environment-file)). Note `npm run start` alone cannot serve `/api/*` at all — use `vercel dev` locally.
+
+- **`npm install` fails with `ERESOLVE` peer conflicts**: `react-ga` declares React ≤18 peers while the app uses React 19. Use `npm install --legacy-peer-deps`.
+
 ## 🏎 Roadmap
 
 - [x] Build a proxy server using Express for Dark Sky API requests
 
 - [ ] Convert to a TypeScript project
 
-- [ ] Unit Testing
+- [x] Unit Testing
 
 - [ ] Add documentation for components using **Storybook**
 
