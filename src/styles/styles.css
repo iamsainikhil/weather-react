@@ -67,30 +67,6 @@ iframe {
 }
 
 /** @format */
-@font-face {
-  font-family: "SpaceGrotesk";
-  src: url("../fonts/SpaceGrotesk-Regular.woff2") format("woff2"), url("../fonts/SpaceGrotesk-Regular.woff") format("woff"), url("../fonts/SpaceGrotesk-Regular.ttf") format("truetype");
-}
-@font-face {
-  font-family: "SpaceGrotesk-Light";
-  font-weight: 300;
-  src: url("../fonts/SpaceGrotesk-Light.woff2") format("woff2"), url("../fonts/SpaceGrotesk-Light.woff") format("woff"), url("../fonts/SpaceGrotesk-Light.ttf") format("truetype");
-}
-@font-face {
-  font-family: "SpaceGrotesk-Medium";
-  font-weight: 500;
-  src: url("../fonts/SpaceGrotesk-Medium.woff2") format("woff2"), url("../fonts/SpaceGrotesk-Medium.woff") format("woff"), url("../fonts/SpaceGrotesk-Medium.ttf") format("truetype");
-}
-@font-face {
-  font-family: "SpaceGrotesk-SemiBold";
-  font-weight: 600;
-  src: url("../fonts/SpaceGrotesk-SemiBold.woff2") format("woff2"), url("../fonts/SpaceGrotesk-SemiBold.woff") format("woff"), url("../fonts/SpaceGrotesk-SemiBold.ttf") format("truetype");
-}
-@font-face {
-  font-family: "SpaceGrotesk-Bold";
-  font-weight: bold;
-  src: url("../fonts/SpaceGrotesk-Bold.woff2") format("woff2"), url("../fonts/SpaceGrotesk-Bold.woff") format("woff"), url("../fonts/SpaceGrotesk-Bold.ttf") format("truetype");
-}
 /**
  * Basic typography style for copy text
  *
@@ -98,7 +74,7 @@ iframe {
  */
 body {
   color: rgb(34, 34, 34);
-  font: normal 125%/1.4 "SpaceGrotesk", "Lato", "Open Sans", "Helvetica Neue Light", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+  font: normal 125%/1.4 "Hubot Sans", "Rubik", "Lato", "Open Sans", "Helvetica Neue Light", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
 }
 
 /**

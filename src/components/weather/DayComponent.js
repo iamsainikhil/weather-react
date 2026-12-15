@@ -1,5 +1,6 @@
 import React, {useContext} from 'react'
 import {WeatherUnitContext} from '../../context/WeatherUnitContext'
+import {ThemeContext} from '../../context/ThemeContext'
 import {fToC} from '../../utils/TemperatureConvert'
 import getWeatherIcon from '../../utils/WeatherIcon'
 import FormatTime from './../../utils/FormatTime'
@@ -18,6 +19,7 @@ const DayComponent = (props) => {
   const {day, index, selectedIndex, totalDays, layout = 'column'} = props
   const description = day?.weather?.[0]?.description || ''
   const {weatherUnit} = useContext(WeatherUnitContext)
+  const {theme} = useContext(ThemeContext)
 
   /**
    * type can be 'High' or 'Low'
@@ -56,7 +58,8 @@ const DayComponent = (props) => {
     return {
       backdropFilter: 'blur(1px)',
       WebkitBackdropFilter: 'blur(1px)',
-      background: 'rgba(17, 25, 40, 0.5)',
+      background:
+        theme === 'dark' ? '#292929' : 'rgba(200, 220, 255, 0.5)',
       borderRadius: `${tl}px ${tr}px ${br}px ${bl}px`,
     }
   }

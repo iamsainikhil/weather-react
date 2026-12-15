@@ -1,11 +1,11 @@
 /** @format */
 
 module.exports = {
-  content: ['./src/**/*.html', './src/**/*.js', './src/**/*.jsx'],
-  // theme classes are built dynamically (e.g. `bg-${theme}`,
-  // `text-${colorTheme}`) throughout the app, so the JIT scanner never
-  // sees the full class names and would omit them from the CSS —
-  // safelist them so light/dark theming actually generates these utilities.
+  content: ['./src/**/*.{js,jsx,ts,tsx,html}'],
+  darkMode: 'media',
+  prefix: '',
+  important: false,
+  separator: ':',
   safelist: [
     'bg-light',
     'bg-dark',
@@ -16,10 +16,6 @@ module.exports = {
     'hover:text-light',
     'hover:text-dark',
   ],
-  darkMode: 'media',
-  prefix: '',
-  important: false,
-  separator: ':',
   theme: {
     colors: {
       transparent: 'transparent',
@@ -71,7 +67,8 @@ module.exports = {
       sans: [
         '-apple-system',
         'BlinkMacSystemFont',
-        '"SpaceGrotesk"',
+        '"Hubot Sans"',
+        '"Rubik"',
         '"Lato"',
         '"Segoe UI"',
         'Roboto',

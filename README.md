@@ -1,3 +1,11 @@
+<a href="https://www.star-history.com/?repos=iamsainikhil%2Fweather-react&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=iamsainikhil/weather-react&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=iamsainikhil/weather-react&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=iamsainikhil/weather-react&type=date&legend=top-left" />
+ </picture>
+</a>
+
 # Table of Contents
 
 - **[Demo](https://github.com/iamsainikhil/weather-react#-demo)**
@@ -25,8 +33,6 @@
 - **[License](https://github.com/iamsainikhil/weather-react#-license)**
 
 - **[Contact](https://github.com/iamsainikhil/weather-react#-contact)**
-
-- **[Featured](https://github.com/iamsainikhil/weather-react#-featured-on)**
 
 - **[Acknowledgements](https://github.com/iamsainikhil/weather-react#-acknowledgements)**
 
@@ -58,7 +64,7 @@ git clone https://github.com/iamsainikhil/weather-react.git
 
 - Install the packages using the command `npm install`
 
-> Note: `react-ga` still declares React ≤18 peers, so on React 19 a plain install can fail with an `ERESOLVE` peer conflict. If that happens use `npm install --legacy-peer-deps`.
+> Note: if `npm install` fails with an `ERESOLVE` peer conflict (some legacy dependencies declare older React peers), retry with `npm install --legacy-peer-deps`.
 
 ## **Environment File**
 
@@ -204,7 +210,7 @@ There are so many weather-related applications out in the wild. So, the goal is 
 
 - This application is created with **[Create React App](https://create-react-app.dev/)**
 
-- **[React](https://reactjs.org/)** _(v19)_
+- **[React](https://reactjs.org/)** _(v18)_
 
 - **[Embla Carousel](https://www.embla-carousel.com/)** for the hourly and 7-day forecast carousels (replaced `nuka-carousel`, whose v8 rewrite dropped the `slidesToShow`/`slidesToScroll` model this UI was built on)
 
@@ -239,7 +245,7 @@ There are so many weather-related applications out in the wild. So, the goal is 
 
 - **`500` from `/api/address` (or `/api/forecast`) under `vercel dev`**: the functions mixed CommonJS `require('axios')` with ESM `export default`. `vercel dev` loads functions as native ES modules, so `require` threw `require is not defined in ES module scope` before the handler ran (`FUNCTION_INVOCATION_FAILED`). Functions are now pure ESM with `import`. If you instead get a JSON `500` saying `OPENWEATHER_API_KEY is not configured`, set that variable in `.env` (see [Environment File](#environment-file)). Note `npm run start` alone cannot serve `/api/*` at all — use `vercel dev` locally.
 
-- **`npm install` fails with `ERESOLVE` peer conflicts**: `react-ga` declares React ≤18 peers while the app uses React 19. Use `npm install --legacy-peer-deps`.
+- **`npm install` fails with `ERESOLVE` peer conflicts**: some legacy dependencies declare older React peers. Use `npm install --legacy-peer-deps`.
 
 ## 🏎 Roadmap
 
@@ -269,13 +275,7 @@ Have a look at the **[license file](https://github.com/iamsainikhil/weather-reac
 
 Whether you’d like to discuss a project, ask me about my website or simply say “hello”, I’d love to hear from you.
 
-Email: **[contact@iamsainikhil.com](mailto:contact@iamsainikhil.com)**
-
-## 😍 Featured On
-
-- **[React.js Examples](https://reactjsexample.com/a-nice-weather-app-built-using-react/)**
-
-- **[Morioh](https://morioh.com/p/fc5f51d76847)**
+Email: **[hello@iamsainikhil.com](mailto:hello@iamsainikhil.com)**
 
 ## 🙏 Acknowledgements
 
