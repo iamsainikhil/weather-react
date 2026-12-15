@@ -5,7 +5,11 @@ import isWithinRange from './IsWithinRange'
  * @param {Object} data (weatherCurrent, Timeframe, day)
  */
 const getWeatherIcon = (data) => {
-  const {weather, dt, timezone} = data
+  const {weather, dt, timezone} = data || {}
+  // a missing/empty weather array must not crash the forecast boundary
+  if (!weather || !weather[0]) {
+    return 'wi-na'
+  }
   const {id: iconId} = weather[0]
   const hour = FormatTime(dt, timezone, 'H')
   const type = hour >= 6 && hour <= 18 ? 'day' : 'night'

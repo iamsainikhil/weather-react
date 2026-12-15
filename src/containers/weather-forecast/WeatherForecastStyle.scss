@@ -1,8 +1,13 @@
 .weather-background {
   @media (max-width: 767px) {
-    min-height: 24rem;
+    // the absolutely-positioned mobile current-weather overlay (city,
+    // date, temperature, humidity/wind/feels-like) is taller than the
+    // image's natural height at many widths; 24rem clipped its last
+    // lines inside the overflow-hidden wrapper
+    min-height: 30rem;
   }
-  @media (min-width: 768px) {
-    height: 36rem; // 576px
-  }
+  // From md up the background is absolutely positioned (md:absolute
+  // md:h-full) behind in-flow content, so it must not impose a fixed
+  // height — a fixed 36rem clipped the 7-day row when the hourly +
+  // daily content was taller than the image.
 }

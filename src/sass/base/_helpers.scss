@@ -20,5 +20,8 @@
   min-height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  grid-template-columns: 1fr;
+  // minmax(0, ...) lets the single column shrink below its contents'
+  // min-content size; plain 1fr forces the grid item (and the page) to
+  // the widest min-content, e.g. the forecast carousel's slide row.
+  grid-template-columns: minmax(0, 1fr);
 }

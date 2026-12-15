@@ -17,7 +17,14 @@ const computedWeatherData = (weatherData) => {
   let weatherForecast = {}
   let alerts = []
 
-  if (isValid(weatherData)) {
+  // an error payload (or any response missing the OneCall shape) must not
+  // throw here — computedWeatherData runs outside the caller's try/catch
+  if (
+    isValid(weatherData) &&
+    weatherData.current &&
+    Array.isArray(weatherData.hourly) &&
+    Array.isArray(weatherData.daily)
+  ) {
     // NOTE: add timezone property to current, days, and timeFrame data to use it later for
     // displaying weatherIcon with day or night variants specific to location timezone
     // parsing sunriseTime & sunsetTime according to the timezone
@@ -86,6 +93,12 @@ const FetchWeatherData = async ({latlong}, sample = false) => {
     } else if (isValid(latlong)) {
       // fetch weather data only when latlong is valid to avoid uneccessary API calls
       weatherData = (await axios.get(getURL(latlong))).data
+    }
+    if (
+      weatherData &&
+      !(weatherData.current && Array.isArray(weatherData.hourly) && Array.isArray(weatherData.daily))
+    ) {
+      error = new Error('Unexpected weather API response shape')
     }
   } catch (err) {
     error = err

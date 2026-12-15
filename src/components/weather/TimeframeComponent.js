@@ -11,7 +11,7 @@ import AssetsSrcURL from '../../utils/AssetsSrcURL'
 const TimeframeComponent = ({Timeframe}) => {
   const {weatherUnit} = useContext(WeatherUnitContext)
   const {colorTheme} = useContext(ThemeContext)
-  const {description} = Timeframe.weather[0]
+  const description = Timeframe?.weather?.[0]?.description || ''
 
   /**
    * type can be `temperature` or `apparentTemperature`
@@ -23,9 +23,14 @@ const TimeframeComponent = ({Timeframe}) => {
       : fToC(Timeframe[`${type}`])
   }
 
+  // NOTE: full literal class names are required so Tailwind's JIT scanner
+  // generates them — `text-${colorTheme}` alone made `text-dark` missing
+  // from the CSS, leaving mobile hourly text near-invisible on light bg.
+  const timeframeTextClass = colorTheme === 'dark' ? 'text-dark' : 'text-light'
+
   return (
     <div
-      className={`border-none flex flex-col justify-start items-center mx-3 mb-3 w-full font-light text-${colorTheme} md:text-light timeframe`}>
+      className={`border-none flex flex-col justify-start items-center px-3 mb-3 w-full font-light ${timeframeTextClass} md:text-light timeframe`}>
       <div>
         {getWeatherIcon(Timeframe).startsWith('wi') ? (
           <p className='text-5xl mt-4' title={description}>
@@ -48,7 +53,7 @@ const TimeframeComponent = ({Timeframe}) => {
         {computedTempValue('feels_like')}
         <sup>o</sup>
       </p>
-      <p className='text-sm font-medium'>
+      <p className='text-sm font-medium whitespace-nowrap'>
         {FormatTime(Timeframe.dt, Timeframe.timezone, 'h:mm A')}
       </p>
     </div>

@@ -1,37 +1,38 @@
 import React, {useState, useEffect, Fragment} from 'react'
 import {isEmpty, isUndefined} from 'lodash-es'
-import { Carousel } from 'nuka-carousel'
+import DayCarousel from '../../components/weather/DayCarousel'
 import DayComponent from '../../components/weather/DayComponent'
-import TimeframeComponent from '../../components/weather/TimeframeComponent'
+import HourlyCarousel from '../../components/weather/HourlyCarousel'
 import LoaderComponent from '../../components/loader/LoaderComponent'
-import CarouselSettings from '../../utils/CarouselSettings'
 import ErrorComponent from './../../components/error/ErrorComponent'
 import ErrorBoundaryContainer from '../error-boundary/ErrorBoundaryContainer'
 import FormatTime from './../../utils/FormatTime'
 import {PropTypes} from 'prop-types'
 
-const ForecastContainer = ({cityName, weatherCurrent, weatherForecast}) => {
+const ForecastContainer = ({cityName, weatherCurrent = {}, weatherForecast = {}}) => {
   const [selectedDay, setSelectedDay] = useState('')
   const [selectedDayIndex, setSelectedDayIndex] = useState(0)
-  const {dt, timezone} = weatherCurrent
+  const {dt, timezone} = weatherCurrent || {}
+
+  const days = weatherForecast?.days || {}
+  const timeFrames = weatherForecast?.timeFrames || {}
+  const selectedTimeFrames = timeFrames[selectedDay]
+
+  // find the index of selectedDay in days object
+  const selectedDayIndexHandler = (day) => {
+    const index = Object.keys(days).indexOf(day)
+    setSelectedDayIndex(index !== -1 ? index : 0)
+  }
 
   // set the selectedDay to the current day by fetching current city date from weatherCurrent timestamp
   const updateSelectedDay = async () => {
-    // show forecast elements when formattedDateTime is not an empty string & an error message starting with Failed
-    if (!isUndefined(dt)) {
+    if (!isUndefined(dt) && !isEmpty(days)) {
       const today = FormatTime(dt, timezone, 'MM/DD/YYYY')
-      // check if today key exist in days
-      if (!isEmpty(weatherForecast) && !isUndefined(weatherForecast)) {
-        setSelectedDay(weatherForecast.days[today] ? today : '')
-        selectedDayIndexHandler(weatherForecast.days[today] ? today : '')
-      }
+      // check if today key exist in days, otherwise fall back to the first forecast day
+      const initialDay = days[today] ? today : Object.keys(days)[0]
+      setSelectedDay(initialDay)
+      selectedDayIndexHandler(initialDay)
     }
-  }
-
-  // find the index of selectedDay in days object
-  const selectedDayIndexHandler = (selectedDay) => {
-    const index = Object.keys(weatherForecast.days).indexOf(selectedDay)
-    setSelectedDayIndex(index !== -1 ? index : 0)
   }
 
   /**
@@ -49,77 +50,86 @@ const ForecastContainer = ({cityName, weatherCurrent, weatherForecast}) => {
   }, [weatherForecast])
 
   return (
-    <ErrorBoundaryContainer>
+    <ErrorBoundaryContainer resetKey={`${selectedDay}:${Object.keys(days).join(',')}`}>
       <Fragment>
-        {!isEmpty(weatherForecast.days) && !isEmpty(selectedDay) ? (
+        {!isEmpty(days) && !isEmpty(selectedDay) ? (
           <Fragment>
-            {/* mobile */}
-            <div className='sm:hidden pb-3'>
-              {weatherForecast.timeFrames[selectedDay] ? (
-                <Carousel {...CarouselSettings('time')}>
-                  {weatherForecast.timeFrames[selectedDay].map(
-                    (Timeframe, index) => {
-                      return (
-                        <TimeframeComponent Timeframe={Timeframe} key={index} />
-                      )
-                    }
-                  )}
-                </Carousel>
-              ) : (
-                <ErrorComponent
-                  errorMessage={`No hourly forecast available for ${selectedDay}`}
+            {/* mobile — carousel breakpoint aligned with the card layout
+                breakpoint (md): mixing sm here laid the 8-up tablet
+                carousel + row day list out below md, where 8 day columns
+                overflowed the card (640–767px) */}
+            <div className='md:hidden pb-3'>
+              {selectedTimeFrames ? (
+                <HourlyCarousel
+                  timeframes={selectedTimeFrames}
+                  slidesToShow={3}
+                  dayKey={selectedDay}
                 />
+              ) : (
+                // fixed height matches HourlyCarousel (9rem viewport +
+                // 22px reserved dots row) so selecting a day without
+                // hourly data does not collapse/shift the card
+                <div className='flex items-center justify-center w-full min-h-[10.375rem]'>
+                  <div className='w-full max-w-md'>
+                    <ErrorComponent
+                      errorMessage={`No hourly forecast available for ${selectedDay}`}
+                    />
+                  </div>
+                </div>
               )}
             </div>
 
             {/* tablet and above devices */}
-            <div
-              className='hidden sm:flex sm:flex-shrink-0 sm:pb-3'
-              style={{
-                marginTop: weatherForecast.timeFrames[selectedDay]
-                  ? '0'
-                  : '3.3rem',
-                marginBottom: weatherForecast.timeFrames[selectedDay]
-                  ? '0.75rem'
-                  : '3.3rem',
-              }}>
-              {weatherForecast.timeFrames[selectedDay] ? (
-                <Carousel {...CarouselSettings('time', 'tablet')}>
-                  {weatherForecast.timeFrames[selectedDay].map(
-                    (Timeframe, index) => {
-                      return (
-                        <TimeframeComponent Timeframe={Timeframe} key={index} />
-                      )
-                    }
-                  )}
-                </Carousel>
-              ) : (
-                <ErrorComponent
-                  errorMessage={`No hourly forecast available for ${selectedDay}`}
+            <div className='hidden md:block md:pb-3'>
+              {selectedTimeFrames ? (
+                <HourlyCarousel
+                  timeframes={selectedTimeFrames}
+                  slidesToShow={8}
+                  dayKey={selectedDay}
                 />
+              ) : (
+                <div className='flex items-center justify-center w-full min-h-[10.375rem]'>
+                  <div className='w-full max-w-md'>
+                    <ErrorComponent
+                      errorMessage={`No hourly forecast available for ${selectedDay}`}
+                    />
+                  </div>
+                </div>
               )}
             </div>
 
-            {/* day */}
-            <div className='flex flex-col my-2 sm:mt-0 sm:flex-row w-full rounded'>
-              {Object.keys(weatherForecast.days).map((day, index) => {
-                // day is key in weatherForecast.days -> '02/28/2020'
-                // index is the position of key -> 0
-                return (
+            {/* day — stacked rows on mobile (unchanged), carousel from
+                md up so the strip snap-scrolls instead of overflowing/
+                cutting off at intermediate widths */}
+            <div className='mt-2 md:mt-1 mb-0 w-full rounded'>
+              <div className='md:hidden flex flex-col'>
+                {Object.keys(days).map((day, index) => (
                   <DayComponent
-                    day={weatherForecast.days[day]}
-                    key={index}
+                    key={day}
+                    layout='row'
+                    day={days[day]}
                     index={index}
                     selectedIndex={selectedDayIndex}
+                    totalDays={Object.keys(days).length}
                     selectedDay={() => daySelectHandler(day)}
                   />
-                )
-              })}
+                ))}
+              </div>
+              <div className='hidden md:block'>
+                <DayCarousel
+                  days={Object.keys(days).map((day) => ({
+                    key: day,
+                    data: days[day],
+                  }))}
+                  selectedIndex={selectedDayIndex}
+                  onSelectDay={daySelectHandler}
+                />
+              </div>
             </div>
           </Fragment>
         ) : (
           <div className='mb-3'>
-            {isEmpty(weatherForecast.days) ? (
+            {isEmpty(days) ? (
               <ErrorComponent
                 errorMessage={'No forecast data available for this city!'}
                 showCloseBtn={false}

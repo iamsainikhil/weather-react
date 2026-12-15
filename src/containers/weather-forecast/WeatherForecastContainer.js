@@ -47,14 +47,22 @@ const WeatherForecastContainer = ({
       <div
         className={'flex flex-col justify-center items-center lg:px-5 pt-10'}>
         <div
-          className={`sm:w-full lg:w-5/6 xl:max-w-6xl bg-${theme} text-${colorTheme} border border-${colorTheme} md:border-none rounded-t-2xl shadow-lg`}>
+          // w-full at every size: without a definite width below sm, this
+          // centered flex item shrink-wraps to max-content — including the
+          // carousel's scrollable slide row — making the page wider than
+          // the phone viewport.
+          className={`w-full sm:w-full lg:w-5/6 xl:max-w-6xl bg-${theme} text-${colorTheme} border border-${colorTheme} md:border-none rounded-t-2xl shadow-lg`}>
           <div className='relative overflow-hidden'>
+            {/* On mobile the in-flow img defines the banner height; from
+                md up it is absolutely positioned behind the (in-flow)
+                content below, so the card grows with the content instead
+                of clipping the 7-day row at a fixed image height. */}
             <img
               src={`${AssetsSrcURL}/weather-backgrounds/${getWeatherBackground(
                 weatherCurrent
               )}.jpg`}
               alt=''
-              className='w-full object-cover object-center weather-background'
+              className='w-full object-cover object-center weather-background md:absolute md:inset-0 md:h-full'
               style={imageBorder}
             />
             {/* show rain or snow svg only when weather icon exist in WET_TYPES*/}
@@ -79,9 +87,13 @@ const WeatherForecastContainer = ({
               />
             </div>
 
-            {/* current weather and forecast container should be on the image from medium devices */}
+            {/* current weather and forecast container should be on the image from medium devices.
+                Relative (in-flow) on md+ so its height drives the card and
+                the day row is never clipped by the background image. */}
+            {/* no min-height: the card ends right below the day strip
+                instead of leaving an empty band beneath it */}
             <div
-              className='hidden md:block absolute top-0 bottom-0 left-0 right-0 my-auto mx-auto text-light'
+              className='hidden md:block relative text-light'
               style={{background: 'rgba(0,0,0,0.2)', ...imageBorder}}>
               <CurrentWeatherContainer
                 weatherCurrent={weatherCurrent}
@@ -107,7 +119,7 @@ const WeatherForecastContainer = ({
 
       <div className='relative'>
         <p
-          className={`mx-auto text-center pt-2 pb-10 text-xs font-light text-${colorTheme} bg-${theme}`}>
+          className={`mx-auto text-center pt-2 pb-4 text-xs font-light text-${colorTheme} bg-${theme}`}>
           Weather data provided by&nbsp;
           <a
             href='https://openweathermap.org/'

@@ -14,11 +14,28 @@ export class ErrorBoundaryContainer extends Component {
   }
 
   componentDidCatch(error, errorInfo) {
+    // Sentry is only initialized in production (see LogRocketSetup), so
+    // always log locally as well — otherwise crashes are silently
+    // swallowed behind the generic fallback message while developing.
+    console.error(error, errorInfo)
     Sentry.withScope((scope) => {
       scope.setExtras(errorInfo)
       const eventId = Sentry.captureException(error)
       this.setState({eventId})
     })
+  }
+
+  componentDidUpdate(prevProps) {
+    // Allow the boundary to retry rendering when the data it guards
+    // changes (e.g. a new forecast arrives), instead of being stuck on
+    // the fallback until a full page reload.
+    if (
+      this.state.hasError &&
+      this.props.resetKey !== undefined &&
+      prevProps.resetKey !== this.props.resetKey
+    ) {
+      this.setState({hasError: false, eventId: null})
+    }
   }
 
   render() {

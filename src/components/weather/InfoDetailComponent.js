@@ -61,7 +61,7 @@ const InfoDetailComponent = ({weatherCurrent}) => {
                     )}.svg`}
                     alt='icon'
                     title={description}
-                    className='-mt-2 -ml-4 sm:mx-0 w-32 h-32 object-contain'
+                    className='-mt-2 -ml-4 sm:mx-0 w-24 h-24 sm:w-32 sm:h-32 object-contain'
                   />
                 )}
               </div>
@@ -106,7 +106,7 @@ const InfoDetailComponent = ({weatherCurrent}) => {
         </div>
         {/* weather info */}
         <div className='flex flex-col justify-center items-center sm:mt-6 sm:w-full lg:w-1/2'>
-          <p className='sm:hidden font-medium capitalize text-2xl -mt-2 mb-2'>
+          <p className='sm:hidden font-medium capitalize text-xl sm:text-2xl -mt-2 mb-2'>
             {description}
           </p>
           <div className='text-sm sm:text-lg ml-8 mt-3 sm:mt-0'>

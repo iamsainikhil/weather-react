@@ -12,8 +12,11 @@ const WindyContainer = () => {
 
   return (
     <div>
-      <div className='flex justify-center mt-4'>
+      <div className='flex justify-center mt-4 px-2'>
+        {/* w-full/max-w caps the fixed 650px embed at the viewport width —
+            otherwise it forces horizontal page overflow on small screens */}
         <iframe
+          className='w-full max-w-[650px]'
           width='650'
           height='450'
           title='Windy Map'

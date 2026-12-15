@@ -2,6 +2,20 @@
 
 module.exports = {
   content: ['./src/**/*.html', './src/**/*.js', './src/**/*.jsx'],
+  // theme classes are built dynamically (e.g. `bg-${theme}`,
+  // `text-${colorTheme}`) throughout the app, so the JIT scanner never
+  // sees the full class names and would omit them from the CSS —
+  // safelist them so light/dark theming actually generates these utilities.
+  safelist: [
+    'bg-light',
+    'bg-dark',
+    'text-light',
+    'text-dark',
+    'border-light',
+    'border-dark',
+    'hover:text-light',
+    'hover:text-dark',
+  ],
   darkMode: 'media',
   prefix: '',
   important: false,
