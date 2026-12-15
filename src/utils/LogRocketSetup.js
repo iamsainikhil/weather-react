@@ -1,5 +1,4 @@
 import LogRocket from 'logrocket'
-import setupLogRocketReact from 'logrocket-react'
 import * as Sentry from '@sentry/browser'
 
 const logRocketSetup = () => {
@@ -10,9 +9,11 @@ const logRocketSetup = () => {
   Sentry.init({dsn: `${SENTRY_DSN}`})
 
   // initiate LogRocket
+  // NOTE: logrocket-react is intentionally not used — its ReactDOM hooking
+  // fails on React 19 ("caught an error while hooking into React") and
+  // spams the console. Core LogRocket session recording still works.
   const LOGROCKET_PROJECT_ID = process.env.REACT_APP_LOGROCKET_PROJECT_ID
   LogRocket.init(`${LOGROCKET_PROJECT_ID}`)
-  setupLogRocketReact(LogRocket)
 
   // setup LogRocket and Sentry
   LogRocket.getSessionURL((sessionURL) => {
