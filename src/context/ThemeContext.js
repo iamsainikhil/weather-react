@@ -1,6 +1,10 @@
 import React, {useState, useEffect} from 'react'
 import moment from 'moment-timezone'
 import {Event} from '../utils/ReactAnalytics'
+import {
+  getStoredPreference,
+  setStoredPreference,
+} from '../utils/StoredPreference'
 
 const ThemeContext = React.createContext({
   theme: 'light',
@@ -28,7 +32,7 @@ const ThemeContextProvider = ({children}) => {
   }
 
   const saveThemePreference = theme => {
-    localStorage.setItem('theme', JSON.stringify(theme))
+    setStoredPreference('theme', theme)
   }
 
   const daynightChecker = () => {
@@ -44,11 +48,16 @@ const ThemeContextProvider = ({children}) => {
 
   useEffect(() => {
     // set theme based on the time on initial application load and
-    // when there is no theme preference in the localStorage
-    if (!localStorage.getItem('theme')) {
+    // when there is no (valid) theme preference in the localStorage.
+    // getStoredPreference tolerates raw non-JSON values left on
+    // localhost:3000 by other dev apps, which used to crash here with
+    // "Unexpected token 'l', \"light\" is not valid JSON" and blank the page.
+    const storedTheme = getStoredPreference('theme', ['light', 'dark'])
+    if (!storedTheme) {
       daynightChecker()
     } else {
-      setTheme(JSON.parse(localStorage.getItem('theme')))
+      setTheme(storedTheme)
+      saveThemePreference(storedTheme) // normalize raw values to JSON
     }
     // eslint-disable-next-line
   }, [])
